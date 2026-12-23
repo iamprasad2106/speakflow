@@ -1,12 +1,12 @@
-import { SCENARIO_CATEGORIES, PHRASES, ROLEPLAYS, PHRASEBOOK } from './data.js';
+import { SCENARIO_CATEGORIES, PHRASES, ROLEPLAYS, PHRASEBOOK } from './data.js?v=20261223j';
 import {
   NATIVE_LANGUAGES,
   LESSONS,
   SR_INTERVALS_DAYS,
   getNativeLangMeta,
   getWordOfTheDay,
-} from './curriculum.js';
-import { evaluateAttempt, evaluateRoleplayTurn } from './scoring.js';
+} from './curriculum.js?v=20261223j';
+import { evaluateAttempt, evaluateRoleplayTurn } from './scoring.js?v=20261223j';
 import {
   isRecognitionSupported,
   isSynthesisSupported,
@@ -14,7 +14,7 @@ import {
   speakText,
   stopSpeaking,
   createRecognizer,
-} from './speech.js';
+} from './speech.js?v=20261223j';
 import {
   loadProgress,
   saveProgress,
@@ -30,8 +30,8 @@ import {
   startOrResumeLesson,
   saveLessonCheckpoint,
   markLessonStepDone,
-} from './storage.js';
-import { askNovaTutor } from './tutor.js';
+} from './storage.js?v=20261223j';
+import { askNovaTutor } from './tutor.js?v=20261223j';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1423,7 +1423,7 @@ init();
   // Register offline-capable service worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {
         // Ignore registration errors in restricted contexts
       });
     });
@@ -1490,7 +1490,7 @@ import {
   logoutAccount,
   pushCloudProgress,
   mergeProgress,
-} from './account.js';
+} from './account.js?v=20261223j';
 
 let currentUser = null;
 let accMode = 'login';

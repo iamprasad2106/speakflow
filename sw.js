@@ -1,17 +1,17 @@
-const CACHE_NAME = 'speakflow-shell-v6';
+const CACHE_NAME = 'speakflow-shell-v7';
 
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/styles.css?v=20261223i',
-  '/js/app.js?v=20261223i',
-  '/js/account.js',
-  '/js/curriculum.js',
-  '/js/data.js',
-  '/js/scoring.js',
-  '/js/speech.js',
-  '/js/storage.js',
-  '/js/tutor.js',
+  '/styles.css?v=20261223j',
+  '/js/app.js?v=20261223j',
+  '/js/account.js?v=20261223j',
+  '/js/curriculum.js?v=20261223j',
+  '/js/data.js?v=20261223j',
+  '/js/scoring.js?v=20261223j',
+  '/js/speech.js?v=20261223j',
+  '/js/storage.js?v=20261223j',
+  '/js/tutor.js?v=20261223j',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
