@@ -24,6 +24,12 @@ import {
   recordRoleplayComplete,
   resetProgress,
   exportProgressJson,
+  LESSON_STEP_NAMES,
+  getLessonStepStates,
+  getLessonResumeStep,
+  startOrResumeLesson,
+  saveLessonCheckpoint,
+  markLessonStepDone,
 } from './storage.js';
 import { askNovaTutor } from './tutor.js';
 
@@ -241,11 +247,27 @@ function renderPathMap() {
     }
     const prog = state.lessonProgress?.[lesson.id];
     const isDone = (prog?.completed || 0) > 0;
+    const inProgress = Boolean(prog?.inProgress);
+    const resumeStep = getLessonResumeStep(prog);
+    const stepStates = getLessonStepStates(prog);
     const isDue = dueLessons.some((d) => d.id === lesson.id);
-    const btnLabel = isDue ? 'Review now' : isDone ? 'Practice again' : 'Start lesson';
+    const btnLabel = inProgress
+      ? `Continue · ${LESSON_STEP_NAMES[resumeStep]}`
+      : isDue
+        ? 'Review now'
+        : isDone
+          ? 'Practice again'
+          : 'Start lesson';
+
+    const stepChips = LESSON_STEP_NAMES.map((name, i) => {
+      const done = stepStates[i];
+      const current = inProgress && i === resumeStep;
+      const aria = `Step ${i + 1}: ${name}${done ? ' (completed)' : ''}${current ? ' (current)' : ''}`;
+      return `<button type="button" class="lesson-step-chip ${done ? 'is-done' : ''} ${current ? 'is-current' : ''}" data-step-lesson="${lesson.id}" data-step="${i}" aria-label="${aria}">${done ? '✓' : `${i + 1}.`} ${name}</button>`;
+    }).join('');
 
     html.push(`
-      <article class="lesson-card ${isDone ? 'is-done' : ''} ${isDue ? 'is-due' : ''}">
+      <article class="lesson-card ${isDone ? 'is-done' : ''} ${isDue ? 'is-due' : ''} ${inProgress ? 'is-in-progress' : ''}">
         <div class="lesson-left">
           <div class="lesson-node">${isDone ? '✓' : idx + 1}</div>
           <div class="lesson-info">
@@ -257,6 +279,9 @@ function renderPathMap() {
               <span>+${lesson.xp} XP</span>
               ${isDone ? `<span>Best ${prog.bestScore}%</span>` : ''}
               ${isDue ? `<span class="due-tag">Due review</span>` : ''}
+            </div>
+            <div class="lesson-step-chips" role="group" aria-label="Jump to a step for ${escapeHtml(lesson.title)}">
+              ${stepChips}
             </div>
           </div>
         </div>
@@ -271,15 +296,25 @@ function renderPathMap() {
   $('path-map').querySelectorAll('[data-start-lesson]').forEach((btn) => {
     btn.addEventListener('click', () => startLesson(btn.dataset.startLesson));
   });
+  $('path-map').querySelectorAll('[data-step-lesson]').forEach((btn) => {
+    btn.addEventListener('click', () => startLesson(btn.dataset.stepLesson, Number(btn.dataset.step)));
+  });
 }
 
-function startLesson(lessonId) {
-  activeLesson = LESSONS.find((l) => l.id === lessonId);
-  if (!activeLesson) return;
-  lessonStep = 0;
-  jumbleIndex = 0;
-  speakIndex = 0;
-  lessonScores = [];
+function startLesson(lessonId, startStep = null) {
+  const lesson = LESSONS.find((l) => l.id === lessonId);
+  if (!lesson) return;
+  activeLesson = lesson;
+  const prog = startOrResumeLesson(state, lesson.id, startStep);
+  lessonStep = Math.max(0, Math.min(3, Number(prog.currentStep) || 0));
+  jumbleIndex = Math.max(0, Math.min(Math.max(0, lesson.jumbles.length - 1), Number(prog.jumbleIndex) || 0));
+  speakIndex = Math.max(
+    0,
+    Math.min(Math.max(0, lesson.speakPrompts.length - 1), Number(prog.speakIndex) || 0)
+  );
+  lessonScores = Array.isArray(prog.scores) ? [...prog.scores] : [];
+  jumblePicked = [];
+  stopAllRecognizers();
   $('path-map').hidden = true;
   $('lesson-player').hidden = false;
   $('lesson-xp-tag').textContent = `+${activeLesson.xp} XP`;
@@ -298,12 +333,60 @@ function prepareJumble() {
   jumblePicked = [];
 }
 
+function saveActiveCheckpoint(patch = {}) {
+  if (!activeLesson) return;
+  saveLessonCheckpoint(state, activeLesson.id, {
+    currentStep: lessonStep,
+    jumbleIndex,
+    speakIndex,
+    scores: lessonScores.slice(-50),
+    inProgress: lessonStep < 4,
+    ...patch,
+  });
+}
+
+function completeActiveStep(stepIndex, patch = {}) {
+  if (!activeLesson) return;
+  markLessonStepDone(state, activeLesson.id, stepIndex, {
+    currentStep: lessonStep,
+    jumbleIndex,
+    speakIndex,
+    scores: lessonScores.slice(-50),
+    inProgress: lessonStep < 4,
+    ...patch,
+  });
+}
+
 function updateStepper() {
+  const prog = activeLesson ? state.lessonProgress?.[activeLesson.id] : null;
+  const doneSteps = getLessonStepStates(prog);
   document.querySelectorAll('#lesson-stepper .step-dot').forEach((el) => {
     const s = Number(el.dataset.step);
-    el.classList.toggle('is-active', s === lessonStep);
-    el.classList.toggle('is-complete', s < lessonStep);
+    const isActive = s === lessonStep;
+    el.classList.toggle('is-active', isActive);
+    el.classList.toggle('is-complete', !isActive && doneSteps[s]);
+    if (isActive) el.setAttribute('aria-current', 'step');
+    else el.removeAttribute('aria-current');
   });
+}
+
+function jumpToLessonStep(targetStep) {
+  if (!activeLesson) return;
+  const step = Math.max(0, Math.min(3, Number(targetStep) || 0));
+  if (step === lessonStep) return;
+  stopAllRecognizers();
+  const prog = state.lessonProgress?.[activeLesson.id];
+  const doneSteps = getLessonStepStates(prog);
+  if (step === 1) {
+    if (doneSteps[1]) jumbleIndex = 0;
+    prepareJumble();
+  }
+  if (step === 2 && doneSteps[2]) {
+    speakIndex = 0;
+  }
+  lessonStep = step;
+  saveActiveCheckpoint();
+  renderLessonStep();
 }
 
 function renderLessonStep() {
@@ -349,6 +432,10 @@ function renderLessonStep() {
     });
     $('btn-step-next').addEventListener('click', () => {
       lessonStep = 1;
+      jumbleIndex = 0;
+      jumblePicked = [];
+      prepareJumble();
+      completeActiveStep(0, { currentStep: 1, jumbleIndex: 0 });
       renderLessonStep();
     });
     return;
@@ -420,6 +507,7 @@ function renderLessonStep() {
       const norm = (s) => s.toLowerCase().replace(/[.,!?’‘']/g, '').replace(/\s+/g, ' ').trim();
       const ok = norm(built) === norm(target);
       lessonScores.push(ok ? 100 : 60);
+      saveActiveCheckpoint();
       speak(target);
       $('jumble-fb').innerHTML = ok
         ? `<div class="inline-feedback is-good"><strong>Perfect!</strong> "${escapeHtml(target)}"<br><span style="font-size:0.84rem">${escapeHtml(j.note)}</span></div>`
@@ -431,10 +519,12 @@ function renderLessonStep() {
       if (jumbleIndex < activeLesson.jumbles.length - 1) {
         jumbleIndex += 1;
         prepareJumble();
+        saveActiveCheckpoint({ currentStep: 1 });
         renderLessonStep();
       } else {
         lessonStep = 2;
         speakIndex = 0;
+        completeActiveStep(1, { currentStep: 2, speakIndex: 0 });
         renderLessonStep();
       }
     });
@@ -475,6 +565,7 @@ function renderLessonStep() {
     const checkSpeak = (transcript, dur = 0) => {
       const res = evaluateAttempt(sp.target, transcript, dur);
       lessonScores.push(res.score);
+      saveActiveCheckpoint();
       $('sp-fb').innerHTML = `
         <div class="inline-feedback ${res.score >= 70 ? 'is-good' : 'is-warn'}">
           <strong>${res.score}% match</strong> — ${escapeHtml(res.feedback)}
@@ -523,9 +614,11 @@ function renderLessonStep() {
       stopAllRecognizers();
       if (speakIndex < activeLesson.speakPrompts.length - 1) {
         speakIndex += 1;
+        saveActiveCheckpoint({ currentStep: 2 });
         renderLessonStep();
       } else {
         lessonStep = 3;
+        completeActiveStep(2, { currentStep: 3 });
         renderLessonStep();
       }
     });
@@ -564,6 +657,7 @@ function renderLessonStep() {
       if (!val) return toast('Say or write a sentence first.');
       const kwRes = evaluateRoleplayTurn(val, fs.keywords);
       lessonScores.push(kwRes.score);
+      saveActiveCheckpoint();
       $('fs-fb').innerHTML = `<div class="inline-feedback is-good"><strong>Checking with Nova...</strong></div>`;
       const reply = await askNovaTutor({
         message: val,
@@ -613,6 +707,7 @@ function renderLessonStep() {
       });
       renderHeaderMeta();
       lessonStep = 4;
+      updateStepper();
       body.innerHTML = `
         <div class="rp-complete">
           <div class="rp-complete-score">+${activeLesson.xp} XP</div>
@@ -949,11 +1044,15 @@ function renderProgress() {
   srEl.innerHTML = LESSONS.map((l) => {
     const prog = state.lessonProgress?.[l.id];
     const isDue = due.some((d) => d.id === l.id);
-    const label = !prog
-      ? 'Start'
-      : isDue
-        ? 'Due today'
-        : `Next: ${prog.nextReviewDate}`;
+    const inProgress = Boolean(prog?.inProgress);
+    const resumeStep = getLessonResumeStep(prog);
+    const label = inProgress
+      ? `In progress · ${resumeStep + 1}. ${LESSON_STEP_NAMES[resumeStep]}`
+      : !prog || !(prog.completed > 0)
+        ? 'Start'
+        : isDue
+          ? 'Due today'
+          : `Next: ${prog.nextReviewDate || '—'}`;
     return `<div class="sr-row">
       <span>${escapeHtml(l.title)}</span>
       <button type="button" class="text-link-btn" data-review-lesson="${l.id}">${escapeHtml(label)} →</button>
@@ -962,7 +1061,7 @@ function renderProgress() {
   srEl.querySelectorAll('[data-review-lesson]').forEach((b) => {
     b.addEventListener('click', () => {
       setView('path');
-      startLesson(b.dataset.reviewLesson, 0);
+      startLesson(b.dataset.reviewLesson);
     });
   });
 
@@ -999,6 +1098,16 @@ function populateVoices() {
 }
 
 /* ==================== BOOTSTRAP ==================== */
+function pickContinueLesson() {
+  const due = getDueLessons(state, LESSONS);
+  const dueInProgress = due.find((l) => state.lessonProgress?.[l.id]?.inProgress);
+  if (dueInProgress) return dueInProgress;
+  if (due.length) return due[0];
+  const inProgress = LESSONS.find((l) => state.lessonProgress?.[l.id]?.inProgress);
+  if (inProgress) return inProgress;
+  return LESSONS.find((l) => !(state.lessonProgress?.[l.id]?.completed > 0)) || LESSONS[0];
+}
+
 function bindEvents() {
   // Navigation
   document.querySelectorAll('[data-view]').forEach((btn) => {
@@ -1010,8 +1119,7 @@ function bindEvents() {
   document.querySelectorAll('[data-open-step]').forEach((el) => {
     const handler = () => {
       const stepNum = Number(el.dataset.openStep || 0);
-      const due = getDueLessons(state, LESSONS);
-      const next = due[0] || LESSONS.find((l) => !(state.lessonProgress?.[l.id]?.completed > 0)) || LESSONS[0];
+      const next = pickContinueLesson();
       setView('path');
       startLesson(next.id, stepNum);
     };
@@ -1033,8 +1141,7 @@ function bindEvents() {
 
   // Home CTAs
   $('btn-home-continue').addEventListener('click', () => {
-    const due = getDueLessons(state, LESSONS);
-    const next = due[0] || LESSONS.find((l) => !(state.lessonProgress?.[l.id]?.completed > 0)) || LESSONS[0];
+    const next = pickContinueLesson();
     setView('path');
     startLesson(next.id);
   });
@@ -1049,6 +1156,11 @@ function bindEvents() {
     stopAllRecognizers();
     activeLesson = null;
     renderPathMap();
+  });
+
+  // Lesson stepper: jump directly to any step
+  document.querySelectorAll('#lesson-stepper .step-dot').forEach((el) => {
+    el.addEventListener('click', () => jumpToLessonStep(Number(el.dataset.step)));
   });
 
   // Tutor

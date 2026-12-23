@@ -22,7 +22,7 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Caveat:wght@700&family=JetBrains+Mono:wght@400;500&family=Onest:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261223h" />
+    <link rel="stylesheet" href="./styles.css?v=20261223i" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -378,10 +378,10 @@
             <div class="lesson-top">
               <button type="button" class="text-link-btn" id="btn-lesson-exit">← Back to path</button>
               <div class="lesson-stepper" id="lesson-stepper" aria-label="Lesson progress">
-                <span class="step-dot is-active" data-step="0">1. Rule</span>
-                <span class="step-dot" data-step="1">2. Build</span>
-                <span class="step-dot" data-step="2">3. Speak</span>
-                <span class="step-dot" data-step="3">4. Free</span>
+                <button type="button" class="step-dot is-active" data-step="0" title="Jump to Rule">1. Rule</button>
+                <button type="button" class="step-dot" data-step="1" title="Jump to Build">2. Build</button>
+                <button type="button" class="step-dot" data-step="2" title="Jump to Speak">3. Speak</button>
+                <button type="button" class="step-dot" data-step="3" title="Jump to Free">4. Free</button>
               </div>
               <span class="xp-pill" id="lesson-xp-tag">+50 XP</span>
             </div>
@@ -776,6 +776,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-    <script type="module" src="./js/app.js?v=20261223h"></script>
+    <script type="module" src="./js/app.js?v=20261223i"></script>
   </body>
 </html>

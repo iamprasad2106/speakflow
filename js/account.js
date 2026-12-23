@@ -125,20 +125,35 @@ export function mergeProgress(local, remote) {
   }
   merged.roleplayStats = roleplayStats;
 
-  // Lesson progress (spaced repetition)
+  // Lesson progress (spaced repetition + per-step checkpoints)
   const lessonProgress = { ...(local.lessonProgress || {}) };
+  const normalizeSteps = (steps) => {
+    const out = [false, false, false, false];
+    if (Array.isArray(steps)) for (let i = 0; i < out.length; i += 1) out[i] = Boolean(steps[i]);
+    return out;
+  };
   for (const [id, rStat] of Object.entries(remote.lessonProgress || {})) {
     const lStat = lessonProgress[id];
     if (!lStat) {
       lessonProgress[id] = rStat;
     } else {
-      const pickRemote = (rStat.completedAt || '') >= (lStat.completedAt || '');
+      const pickRemote =
+        (rStat.updatedAt || rStat.completedAt || '') >= (lStat.updatedAt || lStat.completedAt || '');
+      const newer = pickRemote ? rStat : lStat;
+      const older = pickRemote ? lStat : rStat;
       lessonProgress[id] = {
         completed: Math.max(lStat.completed || 0, rStat.completed || 0),
         bestScore: Math.max(lStat.bestScore || 0, rStat.bestScore || 0),
         srStage: Math.max(lStat.srStage || 0, rStat.srStage || 0),
-        nextReviewDate: pickRemote ? rStat.nextReviewDate : lStat.nextReviewDate,
-        completedAt: pickRemote ? rStat.completedAt : lStat.completedAt,
+        nextReviewDate: newer.nextReviewDate ?? older.nextReviewDate ?? null,
+        completedAt: newer.completedAt ?? older.completedAt ?? null,
+        steps: normalizeSteps(newer.steps ?? older.steps),
+        currentStep: Number.isInteger(newer.currentStep) ? newer.currentStep : 0,
+        jumbleIndex: Number.isInteger(newer.jumbleIndex) ? newer.jumbleIndex : 0,
+        speakIndex: Number.isInteger(newer.speakIndex) ? newer.speakIndex : 0,
+        scores: Array.isArray(newer.scores) ? newer.scores.slice(-50) : [],
+        inProgress: Boolean(newer.inProgress),
+        updatedAt: newer.updatedAt || older.updatedAt || null,
       };
     }
   }
