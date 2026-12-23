@@ -1,0 +1,56 @@
+{
+  "name": "SpeakFlow — AI English Tutor",
+  "short_name": "SpeakFlow",
+  "description": "Practise speaking English with Nova in your own language. Guided 5-step lessons, word jumbles, instant grammar fixes, roleplay, and spaced repetition.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12151e",
+  "theme_color": "#12151e",
+  "lang": "en",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Start Today's Lesson",
+      "short_name": "Lesson",
+      "description": "Open your guided 5-step English Fluency Path",
+      "url": "/?view=path",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Ask Nova AI",
+      "short_name": "Ask Nova",
+      "description": "Fix grammar or ask an English doubt",
+      "url": "/?view=tutor",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Real-Life Roleplay",
+      "short_name": "Roleplay",
+      "description": "Practise interviews, standups, and daily conversations",
+      "url": "/?view=roleplay",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

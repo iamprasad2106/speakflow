@@ -9,13 +9,20 @@
       content="Practise speaking English with Nova in a language you already know. The 5-step SuperFluency Method, instant grammar corrections, word jumbles, roleplay, and spaced repetition."
     />
     <meta name="theme-color" content="#12151e" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SpeakFlow" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Caveat:wght@700&family=JetBrains+Mono:wght@400;500&family=Onest:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261223c" />
+    <link rel="stylesheet" href="./styles.css?v=20261223d" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -699,8 +706,18 @@
       </button>
     </nav>
 
+    <div class="install-banner" id="install-banner" role="region" aria-label="Install SpeakFlow app" hidden>
+      <img src="./icons/icon-192.png" alt="" width="40" height="40" class="install-icon" />
+      <div class="install-copy">
+        <strong>Install SpeakFlow</strong>
+        <span id="install-subtitle">Add to your home screen for instant offline access</span>
+      </div>
+      <button type="button" class="btn btn-lilac btn-compact" id="btn-install-app">Install</button>
+      <button type="button" class="install-close" id="btn-install-dismiss" aria-label="Dismiss install banner">×</button>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-    <script type="module" src="./js/app.js?v=20261223b"></script>
+    <script type="module" src="./js/app.js?v=20261223d"></script>
   </body>
 </html>

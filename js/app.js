@@ -1288,3 +1288,74 @@ function init() {
 }
 
 init();
+
+/* ==================== PWA: SERVICE WORKER, INSTALL PROMPT & SHORTCUTS ==================== */
+(function initPwa() {
+  // Handle manifest shortcut query param (?view=path | tutor | roleplay | studio | progress)
+  const params = new URLSearchParams(window.location.search);
+  const startView = params.get('view');
+  if (startView && ['home', 'path', 'tutor', 'roleplay', 'studio', 'progress'].includes(startView)) {
+    setView(startView);
+  }
+
+  // Register offline-capable service worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Ignore registration errors in restricted contexts
+      });
+    });
+  }
+
+  const banner = $('install-banner');
+  const installBtn = $('btn-install-app');
+  const dismissBtn = $('btn-install-dismiss');
+  const subtitleEl = $('install-subtitle');
+  if (!banner || !installBtn || !dismissBtn) return;
+
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone || sessionStorage.getItem('sf_install_dismissed') === '1') return;
+
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    banner.hidden = false;
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) {
+      toast('Tap Share → "Add to Home Screen" to install SpeakFlow');
+      return;
+    }
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (outcome === 'accepted') {
+      banner.hidden = true;
+      toast('SpeakFlow installed! Check your home screen.');
+    }
+  });
+
+  dismissBtn.addEventListener('click', () => {
+    banner.hidden = true;
+    sessionStorage.setItem('sf_install_dismissed', '1');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    banner.hidden = true;
+    deferredPrompt = null;
+    toast('SpeakFlow is ready on your home screen!');
+  });
+
+  // Gentle iOS Safari Add-to-Home-Screen banner (no beforeinstallprompt on iOS)
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isSafari = /safari/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
+  if (isIos && isSafari && !isStandalone) {
+    if (subtitleEl) subtitleEl.textContent = 'Tap Share → "Add to Home Screen" to install';
+    installBtn.textContent = 'How';
+    banner.hidden = false;
+  }
+})();

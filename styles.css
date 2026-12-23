@@ -1011,3 +1011,59 @@ textarea::placeholder,
   font-size: inherit;
   line-height: inherit;
 }
+
+/* ==================== PWA INSTALL BANNER ==================== */
+.install-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--bottom-nav-h) + 12px + env(safe-area-inset-bottom));
+  z-index: 150;
+  background: rgba(24, 28, 42, 0.98);
+  border: 1px solid rgba(203, 156, 248, 0.45);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+}
+.install-icon {
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.install-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.install-copy strong {
+  font-size: 0.9rem;
+  color: var(--white);
+}
+.install-copy span {
+  font-size: 0.74rem;
+  color: var(--slate);
+}
+.install-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--slate);
+  font-size: 1.4rem;
+  line-height: 1;
+  min-width: 36px;
+  min-height: 44px;
+  cursor: pointer;
+}
+@media (min-width: 810px) {
+  .install-banner {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    max-width: 400px;
+  }
+}
