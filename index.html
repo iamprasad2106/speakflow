@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpeakFlow — English Speaking Practice Studio</title>
+    <meta
+      name="description"
+      content="Practice spoken English naturally with shadowing drills, live pronunciation feedback, real-life conversation roleplays, and natural phrasing comparisons."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#studio" class="brand" id="brand-home" aria-label="SpeakFlow Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+              <path d="M5 10v4" />
+              <path d="M9.5 6.5v11" />
+              <path d="M14.5 9v6" />
+              <path d="M19 10.5v3" />
+            </svg>
+          </span>
+          <span class="brand-name">SpeakFlow</span>
+        </a>
+
+        <nav class="primary-nav" aria-label="Main navigation">
+          <button type="button" class="nav-tab is-active" data-view="studio" id="tab-studio">Studio</button>
+          <button type="button" class="nav-tab" data-view="roleplay" id="tab-roleplay">Roleplay</button>
+          <button type="button" class="nav-tab" data-view="library" id="tab-library">Library</button>
+          <button type="button" class="nav-tab" data-view="progress" id="tab-progress">Progress</button>
+        </nav>
+
+        <div class="header-meta" aria-label="Daily practice summary">
+          <span class="streak-pill" id="header-streak" title="Current speaking streak">
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="M10.8 2.2c.2 2.4-.9 4.1-2.1 5.3-.5-1.1-.6-2.3-.2-3.4-2.1 1.3-3.5 3.7-3.5 6.3 0 3.2 2.5 5.8 5.6 5.8s5.6-2.6 5.6-5.8c0-3.3-2.1-6.2-5.4-8.2z" />
+            </svg>
+            <span id="streak-count">0</span>d
+          </span>
+          <span class="goal-chip" id="header-goal" title="Minutes practiced today">
+            <span id="today-mins">0</span>/<span id="goal-mins">10</span> min
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <!-- STUDIO VIEW -->
+      <section id="view-studio" class="view is-active" aria-labelledby="studio-heading">
+        <div class="view-intro">
+          <div>
+            <h1 id="studio-heading">Speaking Studio</h1>
+            <p class="subtitle">Listen closely, shadow the rhythm aloud, and get immediate word-by-word feedback.</p>
+          </div>
+          <div class="voice-controls" aria-label="Playback voice settings">
+            <label class="sr-only" for="voice-select">English voice</label>
+            <select id="voice-select" class="compact-select" title="Select English accent/voice">
+              <option value="">Default English voice</option>
+            </select>
+            <div class="speed-group" role="group" aria-label="Playback speed">
+              <button type="button" class="speed-btn" data-rate="0.75" id="rate-075">0.75×</button>
+              <button type="button" class="speed-btn is-active" data-rate="1" id="rate-100">1×</button>
+              <button type="button" class="speed-btn" data-rate="1.15" id="rate-115">1.15×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-row" id="studio-filters" role="tablist" aria-label="Scenario categories"></div>
+
+        <article class="studio-card" aria-live="polite">
+          <div class="card-topline">
+            <div class="phrase-meta">
+              <span class="meta-category" id="phrase-category">Everyday</span>
+              <span class="meta-dot" aria-hidden="true">·</span>
+              <span class="meta-level" id="phrase-level">B1</span>
+              <span class="meta-best" id="phrase-best" hidden>Best 0%</span>
+            </div>
+            <div class="phrase-position">
+              <span id="phrase-index">1 / 18</span>
+              <div class="mini-progress" aria-hidden="true">
+                <div class="mini-progress-fill" id="studio-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="phrase-context" id="phrase-title">Asking someone to slow down politely</p>
+          <p class="phrase-target" id="phrase-text"></p>
+
+          <div class="guide-strip" id="phrase-guides">
+            <p class="guide-ipa" id="phrase-ipa"></p>
+            <p class="guide-stress" id="phrase-stress"></p>
+          </div>
+
+          <div class="tip-box" id="phrase-tip-box">
+            <strong>Speaking tip:</strong> <span id="phrase-tip"></span>
+          </div>
+
+          <div class="studio-actions">
+            <div class="action-left">
+              <button type="button" class="btn btn-secondary" id="btn-listen">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                  <path d="M19 5a10 10 0 0 1 0 14" />
+                </svg>
+                <span id="listen-label">Listen</span>
+              </button>
+
+              <button type="button" class="btn btn-speak" id="btn-record">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5 10a7 7 0 0 0 14 0" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+                <span id="record-label">Start speaking</span>
+              </button>
+
+              <div class="waveform" id="studio-waveform" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="action-right">
+              <button type="button" class="icon-btn" id="btn-toggle-guides" title="Toggle IPA and stress hints" aria-label="Toggle pronunciation hints">Hints</button>
+              <button type="button" class="icon-btn" id="btn-toggle-type" title="Type instead of using microphone" aria-label="Toggle typed input">Type</button>
+              <button type="button" class="icon-btn" id="btn-prev" aria-label="Previous phrase">Prev</button>
+              <button type="button" class="btn btn-ghost-strong" id="btn-next" aria-label="Next phrase">Next →</button>
+            </div>
+          </div>
+
+          <p class="shortcut-hint" id="studio-status">Press <kbd>Space</kbd> to record, <kbd>L</kbd> to listen, or <kbd>→</kbd> for next phrase.</p>
+
+          <div class="typed-drawer" id="studio-typed-drawer" hidden>
+            <label for="studio-typed-input">Type what you would say (handy if you don't have a mic right now)</label>
+            <div class="typed-row">
+              <textarea
+                id="studio-typed-input"
+                rows="2"
+                placeholder="Type the sentence here to check word accuracy..."
+              ></textarea>
+              <button type="button" class="btn btn-primary" id="btn-check-typed">Check</button>
+            </div>
+          </div>
+
+          <div class="feedback-panel" id="studio-feedback" hidden>
+            <div class="feedback-header">
+              <div class="score-block">
+                <div class="score-value" id="fb-score">0%</div>
+                <div class="score-label">Accuracy</div>
+              </div>
+              <div class="score-block" id="fb-wpm-block">
+                <div class="score-value" id="fb-wpm">—</div>
+                <div class="score-label" id="fb-pace">Pace</div>
+              </div>
+              <p class="fb-coaching" id="fb-coaching"></p>
+            </div>
+
+            <div class="aligned-section">
+              <div class="aligned-label">Word-by-word match</div>
+              <div class="aligned-tokens" id="fb-tokens"></div>
+              <div class="legend">
+                <span class="legend-item"><i class="dot dot-exact"></i>Clear</span>
+                <span class="legend-item"><i class="dot dot-close"></i>Close</span>
+                <span class="legend-item"><i class="dot dot-miss"></i>Missed</span>
+              </div>
+            </div>
+
+            <div class="transcript-raw" id="fb-transcript-wrap">
+              <span class="raw-label">Heard:</span>
+              <span id="fb-transcript"></span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ROLEPLAY VIEW -->
+      <section id="view-roleplay" class="view" aria-labelledby="roleplay-heading" hidden>
+        <div class="view-intro">
+          <div>
+            <h1 id="roleplay-heading">Conversation Roleplay</h1>
+            <p class="subtitle">Respond in your own words across realistic multi-turn scenarios.</p>
+          </div>
+        </div>
+
+        <div class="roleplay-picker" id="roleplay-picker" role="list" aria-label="Roleplay scenarios"></div>
+
+        <article class="roleplay-stage" id="roleplay-stage">
+          <div class="stage-header">
+            <div>
+              <span class="meta-category" id="rp-category">Interviews</span>
+              <h2 id="rp-title">Job Interview Opener</h2>
+              <p class="stage-sub" id="rp-partner">With Maya · Hiring Manager</p>
+            </div>
+            <div class="stage-controls">
+              <span class="turn-badge" id="rp-turn-badge">Turn 1 of 3</span>
+              <button type="button" class="icon-btn" id="btn-rp-restart">Restart</button>
+            </div>
+          </div>
+
+          <div class="chat-feed" id="rp-feed" aria-live="polite"></div>
+
+          <div class="rp-composer" id="rp-composer">
+            <div class="rp-hint-row">
+              <button type="button" class="text-link-btn" id="btn-rp-hint">Show response starter</button>
+              <button type="button" class="text-link-btn" id="btn-rp-sample">Peek sample reply</button>
+            </div>
+            <p class="rp-hint-text" id="rp-hint-text" hidden></p>
+            <p class="rp-sample-text" id="rp-sample-text" hidden></p>
+
+            <div class="rp-input-wrap">
+              <textarea
+                id="rp-input"
+                rows="2"
+                placeholder="Click Speak to answer aloud, or type your reply here..."
+              ></textarea>
+              <div class="rp-input-actions">
+                <button type="button" class="btn btn-speak btn-compact" id="btn-rp-record">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="3" width="6" height="11" rx="3" />
+                    <path d="M5 10a7 7 0 0 0 14 0" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                  </svg>
+                  <span id="rp-record-label">Speak</span>
+                </button>
+                <button type="button" class="btn btn-primary btn-compact" id="btn-rp-send">Send reply</button>
+              </div>
+            </div>
+            <p class="shortcut-hint" id="rp-status">Speak naturally—aim for one or two clear sentences.</p>
+          </div>
+
+          <div class="rp-complete" id="rp-complete" hidden>
+            <div class="rp-complete-score" id="rp-final-score">88%</div>
+            <h3>Scenario complete</h3>
+            <p id="rp-final-copy">Nice work! You handled all three turns smoothly.</p>
+            <div class="rp-complete-actions">
+              <button type="button" class="btn btn-primary" id="btn-rp-replay">Practice again</button>
+              <button type="button" class="btn btn-secondary" id="btn-rp-next-scenario">Try next scenario</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- LIBRARY VIEW -->
+      <section id="view-library" class="view" aria-labelledby="library-heading" hidden>
+        <div class="view-intro">
+          <div>
+            <h1 id="library-heading">Natural Phrasing Library</h1>
+            <p class="subtitle">Trade textbook sentences for warm, fluent expressions people actually use.</p>
+          </div>
+          <label class="sr-only" for="library-search">Search phrases</label>
+          <input
+            type="search"
+            id="library-search"
+            class="search-input"
+            placeholder="Search expressions..."
+          />
+        </div>
+
+        <div class="filter-row" id="library-filters" role="tablist" aria-label="Library categories"></div>
+
+        <div class="library-list" id="library-list"></div>
+      </section>
+
+      <!-- PROGRESS VIEW -->
+      <section id="view-progress" class="view" aria-labelledby="progress-heading" hidden>
+        <div class="view-intro">
+          <div>
+            <h1 id="progress-heading">Your Progress</h1>
+            <p class="subtitle">Saved privately in this browser—no account required.</p>
+          </div>
+          <div class="progress-actions">
+            <label class="compact-label" for="daily-goal-select">Daily goal</label>
+            <select id="daily-goal-select" class="compact-select">
+              <option value="5">5 min / day</option>
+              <option value="10" selected>10 min / day</option>
+              <option value="15">15 min / day</option>
+              <option value="20">20 min / day</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="progress-hero">
+          <div class="goal-ring-card">
+            <svg class="goal-ring" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="50" />
+              <circle class="ring-fill" cx="60" cy="60" r="50" id="goal-ring-circle" />
+            </svg>
+            <div class="ring-center">
+              <strong id="ring-mins">0</strong>
+              <span>of <span id="ring-target">10</span> min</span>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-value" id="stat-streak">0 days</span>
+              <span class="stat-label">Speaking streak</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-attempts">0</span>
+              <span class="stat-label">Total reps</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-avg">—</span>
+              <span class="stat-label">Avg accuracy</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-mastered">0 / 18</span>
+              <span class="stat-label">Phrases ≥ 80%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-columns">
+          <div class="panel-card">
+            <h2>Mastery by scenario</h2>
+            <div class="mastery-list" id="mastery-list"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head-row">
+              <h2>Recent practice</h2>
+              <div class="data-links">
+                <button type="button" class="text-link-btn" id="btn-export-data">Export JSON</button>
+                <button type="button" class="text-link-btn danger-link" id="btn-reset-data">Reset</button>
+              </div>
+            </div>
+            <div class="recent-list" id="recent-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>SpeakFlow · Built for calm, daily English speaking practice</span>
+        <span id="support-indicator">Checking browser speech support...</span>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
