@@ -1,12 +1,12 @@
-import { SCENARIO_CATEGORIES, PHRASES, ROLEPLAYS, PHRASEBOOK } from './data.js?v=20261223j';
+import { SCENARIO_CATEGORIES, PHRASES, ROLEPLAYS, PHRASEBOOK } from './data.js?v=20261223k';
 import {
   NATIVE_LANGUAGES,
   LESSONS,
   SR_INTERVALS_DAYS,
   getNativeLangMeta,
   getWordOfTheDay,
-} from './curriculum.js?v=20261223j';
-import { evaluateAttempt, evaluateRoleplayTurn } from './scoring.js?v=20261223j';
+} from './curriculum.js?v=20261223k';
+import { evaluateAttempt, evaluateRoleplayTurn } from './scoring.js?v=20261223k';
 import {
   isRecognitionSupported,
   isSynthesisSupported,
@@ -14,7 +14,7 @@ import {
   speakText,
   stopSpeaking,
   createRecognizer,
-} from './speech.js?v=20261223j';
+} from './speech.js?v=20261223k';
 import {
   loadProgress,
   saveProgress,
@@ -30,8 +30,9 @@ import {
   startOrResumeLesson,
   saveLessonCheckpoint,
   markLessonStepDone,
-} from './storage.js?v=20261223j';
-import { askNovaTutor } from './tutor.js?v=20261223j';
+} from './storage.js?v=20261223k';
+import { askNovaTutor } from './tutor.js?v=20261223k';
+import { initAvatarFeature } from './avatar-convo.js?v=20261223k';
 
 const $ = (id) => document.getElementById(id);
 
@@ -119,7 +120,12 @@ function renderHeaderMeta() {
   sel.value = nativeLang();
 }
 
+let avatarFeature = null;
+
 function setView(viewName) {
+  if (currentView === 'avatar' && viewName !== 'avatar') {
+    avatarFeature?.onHide?.();
+  }
   currentView = viewName;
   stopSpeaking();
   stopAllRecognizers();
@@ -136,6 +142,7 @@ function setView(viewName) {
   if (viewName === 'path') {
     if (!activeLesson) renderPathMap();
   }
+  if (viewName === 'avatar') avatarFeature?.onShow?.();
   if (viewName === 'tutor') renderAiModeBadge();
   if (viewName === 'roleplay') renderRoleplayPicker();
   if (viewName === 'studio') {
@@ -1693,4 +1700,24 @@ function setAccountMode(mode) {
     .catch(() => {
       // Offline on load — stay on local progress silently
     });
+
+  // Initialize non-AI scripted Maya Avatar Chat feature
+  avatarFeature = initAvatarFeature({
+    getPrefs: () => state.prefs,
+    toast,
+    onSessionComplete: (report, xpEarned) => {
+      recordPractice(state, {
+        phraseId: `maya-${report.scenarioId}`,
+        title: `Maya Chat: ${report.scenarioTitle}`,
+        score: report.overallScore,
+        wpm: report.avgWpm || 0,
+        durationSeconds: Math.max(30, report.elapsedSeconds || 300),
+      });
+      state.xp = (state.xp || 0) + Math.max(0, (xpEarned || 0) - 10);
+      saveProgress(state);
+      renderHeaderMeta();
+      renderHome();
+      if (currentView === 'progress') renderProgress();
+    },
+  });
 })();

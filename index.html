@@ -22,7 +22,7 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Caveat:wght@700&family=JetBrains+Mono:wght@400;500&family=Onest:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261223j" />
+    <link rel="stylesheet" href="./styles.css?v=20261223k" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -37,6 +37,7 @@
         <nav class="primary-nav" aria-label="Main navigation">
           <button type="button" class="nav-tab is-active" data-view="home" id="tab-home">Home</button>
           <button type="button" class="nav-tab" data-view="path" id="tab-path">Path</button>
+          <button type="button" class="nav-tab" data-view="avatar" id="tab-avatar">Maya Chat</button>
           <button type="button" class="nav-tab" data-view="tutor" id="tab-tutor">Ask Nova</button>
           <button type="button" class="nav-tab" data-view="roleplay" id="tab-roleplay">Roleplay</button>
           <button type="button" class="nav-tab" data-view="studio" id="tab-studio">Studio</button>
@@ -194,6 +195,7 @@
               <p>Practise aloud at your own pace with structured patterns, sentence builders, and gentle corrections.</p>
 
               <div class="sage-feature-bars">
+                <button type="button" class="sage-bar" data-jump="avatar">5-Min Lip-Sync Avatar Chat with Maya (No AI) →</button>
                 <button type="button" class="sage-bar" data-jump="tutor">24/7 Speaking Practise with Nova AI →</button>
                 <button type="button" class="sage-bar" data-jump="path">Daily Guided Personalised Lessons →</button>
                 <button type="button" class="sage-bar" data-jump="studio">Instant Word-by-Word Feedback →</button>
@@ -729,6 +731,147 @@
           </div>
         </div>
       </section>
+      <!-- ==================== MAYA AVATAR CHAT (NON-AI SCRIPTED 5-MIN FEATURE) ==================== -->
+      <section id="view-avatar" class="view app-shell" aria-labelledby="avatar-heading" hidden>
+        <div class="app-container">
+          <div class="view-intro">
+            <div>
+              <div class="maya-badge-row">
+                <span class="maya-mode-badge">Scripted · No AI</span>
+                <span class="maya-mode-badge is-time">5-Min Conversation</span>
+              </div>
+              <h1 id="avatar-heading">Talk with <span class="accent-lilac">Maya</span></h1>
+              <p class="subtitle">A calm, pre-programmed five-minute speaking practice with an animated lip-sync avatar and a deterministic performance scorecard at the end.</p>
+            </div>
+            <div class="maya-timer-card" aria-label="Session timer">
+              <div class="maya-timer-top">
+                <span id="maya-turn-progress">Turn 1 / 8</span>
+                <strong id="maya-timer">00:00 / 05:00</strong>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="maya-timer-bar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scenario Picker -->
+          <div class="maya-scenario-picker" id="maya-scenario-picker" role="group" aria-label="Choose a 5-minute conversation scenario"></div>
+
+          <div class="maya-layout">
+            <!-- Left: Animated Lip-Sync Avatar Stage -->
+            <aside class="maya-stage-card" aria-label="Maya animated avatar">
+              <div class="maya-stage-wrap">
+                <div class="maya-ring" aria-hidden="true"></div>
+                <div class="maya-stage" id="maya-stage" data-mode="idle">
+                  <div class="maya-head-rig">
+                    <img src="./assets/maya/rest.jpg" data-frame="rest" alt="Maya speaking avatar" class="maya-frame is-active" width="640" height="640" />
+                    <img src="./assets/maya/ah.jpg" data-frame="ah" alt="" aria-hidden="true" class="maya-frame" width="640" height="640" />
+                    <img src="./assets/maya/oh.jpg" data-frame="oh" alt="" aria-hidden="true" class="maya-frame" width="640" height="640" />
+                    <img src="./assets/maya/ee.jpg" data-frame="ee" alt="" aria-hidden="true" class="maya-frame" width="640" height="640" />
+                    <img src="./assets/maya/blink.jpg" data-frame="blink" alt="" aria-hidden="true" class="maya-frame" width="640" height="640" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="maya-status-pill" id="maya-status-pill" data-state="idle">
+                <span class="maya-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span id="maya-status-text">Ready to chat</span>
+              </div>
+
+              <div class="maya-caption-box">
+                <span class="maya-caption-topic" id="maya-current-topic">Topic: Greeting</span>
+                <p id="maya-caption">Ready for a relaxed 5-minute conversation. Press Start Conversation or Test Lip Sync to see Maya talk!</p>
+              </div>
+
+              <div class="maya-stage-controls">
+                <button type="button" class="btn btn-dark-outline btn-compact" id="btn-maya-test">Test Lip Sync</button>
+                <button type="button" class="btn btn-dark-outline btn-compact" id="btn-maya-replay">Replay Line</button>
+                <button type="button" class="btn btn-dark-outline btn-compact" id="btn-maya-mute">Sound On</button>
+                <select id="maya-speed-select" class="compact-select maya-speed" aria-label="Maya speaking speed">
+                  <option value="0.8">0.8× Slow</option>
+                  <option value="1" selected>1.0× Normal</option>
+                  <option value="1.15">1.15× Fast</option>
+                </select>
+              </div>
+            </aside>
+
+            <!-- Right: Conversation Flow, Replies & End-of-Session Scorecard -->
+            <div class="maya-main-col">
+              <!-- Transcript Card -->
+              <div class="maya-panel">
+                <div class="maya-panel-head">
+                  <h2>Conversation</h2>
+                  <button type="button" class="text-link-btn" id="btn-maya-finish">End &amp; Score</button>
+                </div>
+                <div class="maya-chat-log" id="maya-chat-log" aria-live="polite"></div>
+              </div>
+
+              <!-- Pre-Start Panel -->
+              <div class="maya-panel maya-start-panel" id="maya-start-panel">
+                <h3>Ready for a 5-minute practice?</h3>
+                <p class="muted">Maya follows a friendly pre-programmed script with instant keyword-branching replies — no AI API, no waiting. Speak into your mic, type your answer, or click a quick reply to test every turn.</p>
+                <button type="button" class="btn btn-lilac btn-lg" id="btn-maya-start">Start 5-Min Conversation →</button>
+              </div>
+
+              <!-- Active Reply Panel -->
+              <div class="maya-panel maya-reply-panel" id="maya-reply-panel" hidden>
+                <div class="maya-reply-head">
+                  <span class="maya-reply-label">Your Turn</span>
+                  <div class="maya-reply-utils">
+                    <button type="button" class="text-link-btn" id="btn-maya-hint">Show Hint</button>
+                    <button type="button" class="text-link-btn" id="btn-maya-skip">Skip Turn</button>
+                  </div>
+                </div>
+
+                <div class="maya-hint-box" id="maya-hint-box" hidden>
+                  <strong>Starter hint:</strong> <span id="maya-hint-text"></span>
+                </div>
+
+                <div class="maya-input-row">
+                  <textarea id="maya-typed-input" rows="2" placeholder="Speak with the mic or type your reply here… (Enter to send)"></textarea>
+                </div>
+
+                <div class="maya-action-row">
+                  <button type="button" class="btn btn-sky" id="btn-maya-mic">Speak Reply</button>
+                  <button type="button" class="btn btn-lilac" id="btn-maya-send">Send Reply →</button>
+                </div>
+
+                <div class="maya-quick-wrap">
+                  <span class="maya-quick-label">Quick test replies:</span>
+                  <div class="maya-quick-replies" id="maya-quick-replies"></div>
+                </div>
+              </div>
+
+              <!-- Programmatic Performance Report Panel -->
+              <div class="maya-panel maya-report-panel" id="maya-report-panel" hidden>
+                <div class="maya-report-head">
+                  <div>
+                    <span class="maya-mode-badge">Programmatic Check · No AI</span>
+                    <h2>Performance Report</h2>
+                    <p id="maya-rep-summary" class="muted"></p>
+                  </div>
+                  <div class="maya-score-badge">
+                    <strong id="maya-rep-score">0%</strong>
+                    <span id="maya-rep-tier">—</span>
+                  </div>
+                </div>
+
+                <div class="maya-rep-meta" id="maya-rep-meta"></div>
+                <div class="maya-rep-bars" id="maya-rep-bars"></div>
+                <div class="maya-rep-notes" id="maya-rep-notes"></div>
+
+                <h3 class="maya-breakdown-title">Turn-by-Turn Check</h3>
+                <div class="maya-rep-breakdown" id="maya-rep-breakdown"></div>
+
+                <div class="maya-report-actions">
+                  <button type="button" class="btn btn-lilac" id="btn-maya-restart">Practice Again</button>
+                  <button type="button" class="btn btn-dark-outline" id="btn-maya-download">Download JSON Report</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- Light Footer (#f0f0f0, matching getsupernova.ai) -->
@@ -750,13 +893,13 @@
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
         <span>Path</span>
       </button>
+      <button type="button" class="mob-tab" data-view="avatar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" /></svg>
+        <span>Maya</span>
+      </button>
       <button type="button" class="mob-tab" data-view="tutor">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
         <span>Nova</span>
-      </button>
-      <button type="button" class="mob-tab" data-view="roleplay">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
-        <span>Roleplay</span>
       </button>
       <button type="button" class="mob-tab" data-view="progress">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10" /><path d="M12 20V4" /><path d="M6 20v-6" /></svg>
@@ -776,6 +919,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-    <script type="module" src="./js/app.js?v=20261223j"></script>
+    <script type="module" src="./js/app.js?v=20261223k"></script>
   </body>
 </html>
