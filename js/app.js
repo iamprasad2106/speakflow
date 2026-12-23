@@ -138,7 +138,11 @@ function setView(viewName) {
   }
   if (viewName === 'progress') renderProgress();
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (window.innerWidth < 810) {
+    window.scrollTo(0, 0);
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
 function stopAllRecognizers() {
@@ -1249,16 +1253,22 @@ function bindEvents() {
     }
   });
 
-  // Floating pill header scroll-progress bar
+  // Header scroll-progress bar (GPU-composited transform + rAF throttled)
   const scrollBar = $('header-scroll-bar');
   if (scrollBar) {
+    let scrollTicking = false;
     window.addEventListener(
       'scroll',
       () => {
-        const doc = document.documentElement;
-        const max = doc.scrollHeight - doc.clientHeight;
-        const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
-        scrollBar.style.width = `${pct}%`;
+        if (scrollTicking) return;
+        scrollTicking = true;
+        window.requestAnimationFrame(() => {
+          const doc = document.documentElement;
+          const max = doc.scrollHeight - doc.clientHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          scrollBar.style.transform = `scaleX(${ratio})`;
+          scrollTicking = false;
+        });
       },
       { passive: true }
     );

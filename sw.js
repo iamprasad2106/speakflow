@@ -1,10 +1,10 @@
-const CACHE_NAME = 'speakflow-shell-v1';
+const CACHE_NAME = 'speakflow-shell-v2';
 
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/styles.css?v=20261223d',
-  '/js/app.js?v=20261223d',
+  '/styles.css?v=20261223e',
+  '/js/app.js?v=20261223e',
   '/js/curriculum.js',
   '/js/data.js',
   '/js/scoring.js',
