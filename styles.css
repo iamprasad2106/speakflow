@@ -1308,3 +1308,51 @@ textarea,
     flex: none;
   }
 }
+
+/* ==================== HEADER PROFILE BUTTON & HOME SIGN-IN LINK ==================== */
+.header-account-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  font-family: var(--font-barlow);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.header-account-btn.is-signed-in {
+  background: var(--lilac);
+  color: var(--dark-ink);
+  border-color: var(--lilac);
+}
+.home-auth-row {
+  margin: -14px 0 24px;
+  text-align: center;
+}
+.home-auth-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--lilac);
+  font-family: var(--font-onest);
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 6px 10px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 809px) {
+  .lang-pill {
+    max-width: 122px;
+    padding: 6px 8px;
+  }
+}

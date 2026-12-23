@@ -1395,19 +1395,34 @@ function renderAccountCard() {
   const outEl = $('account-signed-out');
   const inEl = $('account-signed-in');
   const subEl = $('progress-subtitle');
+  const headerBtn = $('btn-header-account');
+  const homeAuthRow = $('home-auth-row');
   if (!outEl || !inEl) return;
 
   if (currentUser) {
+    const initial = (currentUser.name || currentUser.email || 'U')[0].toUpperCase();
     outEl.hidden = true;
     inEl.hidden = false;
-    $('acc-avatar').textContent = (currentUser.name || currentUser.email || 'U')[0].toUpperCase();
+    $('acc-avatar').textContent = initial;
     $('acc-user-name').textContent = currentUser.name || 'Learner';
     $('acc-user-email').textContent = currentUser.email || '';
     if (subEl) subEl.textContent = `Synced to ${currentUser.email} — continue on any device.`;
+    if (headerBtn) {
+      headerBtn.textContent = initial;
+      headerBtn.classList.add('is-signed-in');
+      headerBtn.title = `Signed in as ${currentUser.name || currentUser.email}`;
+    }
+    if (homeAuthRow) homeAuthRow.hidden = true;
   } else {
     outEl.hidden = false;
     inEl.hidden = true;
     if (subEl) subEl.textContent = 'Saved locally in this browser — sign in below to sync across devices.';
+    if (headerBtn) {
+      headerBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>`;
+      headerBtn.classList.remove('is-signed-in');
+      headerBtn.title = 'Account & Sign in';
+    }
+    if (homeAuthRow) homeAuthRow.hidden = false;
   }
 }
 
@@ -1449,6 +1464,15 @@ function setAccountMode(mode) {
 (function initAccount() {
   const form = $('account-form');
   if (!form) return;
+
+  const openAccount = () => {
+    setView('progress');
+    if (!currentUser) {
+      setTimeout(() => $('acc-email')?.focus({ preventScroll: false }), 120);
+    }
+  };
+  $('btn-header-account')?.addEventListener('click', openAccount);
+  $('btn-home-login')?.addEventListener('click', openAccount);
 
   // Tab switch
   document.querySelectorAll('[data-acc-mode]').forEach((tab) => {
