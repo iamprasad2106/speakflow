@@ -982,3 +982,32 @@ textarea::placeholder,
 .search-input::placeholder {
   color: #9ba5c4;
 }
+
+/* Final micro-polish (verified at 390x844) */
+.tutor-quick-chips,
+.filter-row {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.tutor-quick-chips::-webkit-scrollbar,
+.filter-row::-webkit-scrollbar {
+  display: none;
+}
+.sn-sage-wave svg {
+  display: block;
+}
+.sn-stat strong.stat-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.phone-metric strong {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+}
+.phone-metric strong span {
+  font-size: inherit;
+  line-height: inherit;
+}
