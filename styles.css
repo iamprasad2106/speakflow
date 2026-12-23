@@ -964,7 +964,7 @@ kbd { font-family: var(--font-mono); font-size: 0.7rem; background: var(--ground
   justify-content: center;
 }
 .text-link-btn {
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   padding: 6px 4px;
