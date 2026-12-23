@@ -675,13 +675,28 @@
       </div>
     </footer>
 
-    <!-- Mobile Floating Bottom Nav (docked pill below 810px) -->
+    <!-- Mobile Floating Bottom Nav (docked pill, default on mobile) -->
     <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-      <button type="button" class="mob-tab is-active" data-view="home">Home</button>
-      <button type="button" class="mob-tab" data-view="path">Path</button>
-      <button type="button" class="mob-tab" data-view="tutor">Nova</button>
-      <button type="button" class="mob-tab" data-view="roleplay">Roleplay</button>
-      <button type="button" class="mob-tab" data-view="progress">Stats</button>
+      <button type="button" class="mob-tab is-active" data-view="home">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="mob-tab" data-view="path">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+        <span>Path</span>
+      </button>
+      <button type="button" class="mob-tab" data-view="tutor">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+        <span>Nova</span>
+      </button>
+      <button type="button" class="mob-tab" data-view="roleplay">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
+        <span>Roleplay</span>
+      </button>
+      <button type="button" class="mob-tab" data-view="progress">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10" /><path d="M12 20V4" /><path d="M6 20v-6" /></svg>
+        <span>Stats</span>
+      </button>
     </nav>
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
