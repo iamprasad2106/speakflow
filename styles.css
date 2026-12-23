@@ -1118,3 +1118,37 @@ textarea,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==================== MOBILE READABILITY FONT BUMP ==================== */
+@media (max-width: 809px) {
+  html {
+    font-size: 17.5px;
+  }
+  body {
+    line-height: 1.54;
+  }
+  .sn-stat small,
+  .phone-sub,
+  .phone-metric span,
+  .example-label,
+  .meta-category,
+  .due-tag,
+  .mob-tab {
+    font-size: 0.75rem;
+  }
+  .phone-bubble {
+    font-size: 0.84rem;
+  }
+  .step-research {
+    font-size: 0.8rem;
+  }
+  .lesson-meta-row {
+    font-size: 0.82rem;
+  }
+  .bubble {
+    font-size: 0.96rem;
+  }
+  .site-footer {
+    font-size: 0.84rem;
+  }
+}
