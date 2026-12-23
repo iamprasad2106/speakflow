@@ -22,7 +22,7 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Caveat:wght@700&family=JetBrains+Mono:wght@400;500&family=Onest:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261223f" />
+    <link rel="stylesheet" href="./styles.css?v=20261223g" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -619,7 +619,7 @@
           <div class="view-intro">
             <div>
               <h1 id="progress-heading">Your <span class="accent-lilac">Progress</span></h1>
-              <p class="subtitle">Saved privately in this browser — streak, XP, and spaced-repetition reviews.</p>
+              <p class="subtitle" id="progress-subtitle">Saved locally in this browser — sign in below to sync across devices.</p>
             </div>
             <div class="progress-actions">
               <label class="compact-label" for="daily-goal-select">Daily goal</label>
@@ -631,6 +631,58 @@
               </select>
             </div>
           </div>
+
+          <!-- Account & Cloud Sync Card -->
+          <article class="account-card" id="account-card" aria-label="Account and cloud sync">
+            <!-- Signed-out view -->
+            <div id="account-signed-out">
+              <div class="account-head">
+                <div>
+                  <h2>Save &amp; <span class="accent-lilac">Continue Anywhere</span></h2>
+                  <p class="muted" style="margin:4px 0 0;font-size:0.88rem">Create a free account to back up your streak, XP, and lessons across phones and laptops.</p>
+                </div>
+                <div class="account-mode-tabs" role="tablist" aria-label="Account action">
+                  <button type="button" class="acc-tab is-active" data-acc-mode="login" id="tab-acc-login">Sign in</button>
+                  <button type="button" class="acc-tab" data-acc-mode="register" id="tab-acc-register">Create account</button>
+                </div>
+              </div>
+
+              <form id="account-form" class="account-form" novalidate>
+                <label id="acc-name-wrap" hidden>
+                  <span>Your name</span>
+                  <input type="text" id="acc-name" class="search-input" placeholder="e.g. Prasad" autocomplete="name" />
+                </label>
+                <label>
+                  <span>Email</span>
+                  <input type="email" id="acc-email" class="search-input" placeholder="you@example.com" autocomplete="email" required />
+                </label>
+                <label>
+                  <span>Password</span>
+                  <input type="password" id="acc-password" class="search-input" placeholder="At least 6 characters" autocomplete="current-password" required />
+                </label>
+                <div class="account-form-foot">
+                  <button type="submit" class="btn btn-lilac" id="btn-acc-submit">Sign in</button>
+                  <p class="account-msg" id="acc-msg" role="alert" hidden></p>
+                </div>
+              </form>
+            </div>
+
+            <!-- Signed-in view -->
+            <div id="account-signed-in" hidden>
+              <div class="account-profile-row">
+                <div class="account-avatar" id="acc-avatar" aria-hidden="true">P</div>
+                <div class="account-info">
+                  <strong id="acc-user-name">User</strong>
+                  <span id="acc-user-email" class="muted">user@example.com</span>
+                  <span class="sync-status" id="acc-sync-status">Synced to cloud</span>
+                </div>
+                <div class="account-actions">
+                  <button type="button" class="btn btn-dark-outline btn-compact" id="btn-acc-sync">Sync now</button>
+                  <button type="button" class="btn btn-dark-outline btn-compact" id="btn-acc-logout">Sign out</button>
+                </div>
+              </div>
+            </div>
+          </article>
 
           <div class="progress-hero">
             <div class="goal-ring-card">
@@ -718,6 +770,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-    <script type="module" src="./js/app.js?v=20261223e"></script>
+    <script type="module" src="./js/app.js?v=20261223g"></script>
   </body>
 </html>

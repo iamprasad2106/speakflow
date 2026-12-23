@@ -1369,3 +1369,192 @@ init();
     banner.hidden = false;
   }
 })();
+
+/* ==================== ACCOUNT MANAGEMENT & AUTO CLOUD SYNC ==================== */
+import {
+  fetchSession,
+  registerAccount,
+  loginAccount,
+  logoutAccount,
+  pushCloudProgress,
+  mergeProgress,
+} from './account.js';
+
+let currentUser = null;
+let accMode = 'login';
+let syncTimer = null;
+
+function setSyncLabel(text, isWarn = false) {
+  const el = $('acc-sync-status');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('is-warn', isWarn);
+}
+
+function renderAccountCard() {
+  const outEl = $('account-signed-out');
+  const inEl = $('account-signed-in');
+  const subEl = $('progress-subtitle');
+  if (!outEl || !inEl) return;
+
+  if (currentUser) {
+    outEl.hidden = true;
+    inEl.hidden = false;
+    $('acc-avatar').textContent = (currentUser.name || currentUser.email || 'U')[0].toUpperCase();
+    $('acc-user-name').textContent = currentUser.name || 'Learner';
+    $('acc-user-email').textContent = currentUser.email || '';
+    if (subEl) subEl.textContent = `Synced to ${currentUser.email} — continue on any device.`;
+  } else {
+    outEl.hidden = false;
+    inEl.hidden = true;
+    if (subEl) subEl.textContent = 'Saved locally in this browser — sign in below to sync across devices.';
+  }
+}
+
+function showAccMsg(msg, isOk = false) {
+  const el = $('acc-msg');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle('is-ok', isOk);
+  el.hidden = !msg;
+}
+
+function scheduleCloudSync() {
+  if (!currentUser) return;
+  setSyncLabel('Syncing...', false);
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    try {
+      await pushCloudProgress(state);
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      setSyncLabel(`Synced to cloud · ${time}`, false);
+    } catch {
+      setSyncLabel('Offline — saved locally, will sync later', true);
+    }
+  }, 1200);
+}
+
+function setAccountMode(mode) {
+  accMode = mode;
+  $('tab-acc-login')?.classList.toggle('is-active', mode === 'login');
+  $('tab-acc-register')?.classList.toggle('is-active', mode === 'register');
+  if ($('acc-name-wrap')) $('acc-name-wrap').hidden = mode !== 'register';
+  if ($('btn-acc-submit')) $('btn-acc-submit').textContent = mode === 'register' ? 'Create account' : 'Sign in';
+  if ($('acc-password')) {
+    $('acc-password').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+  }
+  showAccMsg('');
+}
+
+(function initAccount() {
+  const form = $('account-form');
+  if (!form) return;
+
+  // Tab switch
+  document.querySelectorAll('[data-acc-mode]').forEach((tab) => {
+    tab.addEventListener('click', () => setAccountMode(tab.dataset.accMode));
+  });
+
+  // Submit sign in / create account
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showAccMsg('');
+    const name = $('acc-name').value.trim();
+    const email = $('acc-email').value.trim();
+    const password = $('acc-password').value;
+    const btn = $('btn-acc-submit');
+    btn.disabled = true;
+
+    try {
+      const result =
+        accMode === 'register'
+          ? await registerAccount({ name, email, password, progress: state })
+          : await loginAccount({ email, password });
+
+      currentUser = result.user;
+      if (result.progress) {
+        state = mergeProgress(state, result.progress);
+        saveProgress(state);
+        await pushCloudProgress(state).catch(() => {});
+      } else {
+        await pushCloudProgress(state).catch(() => {});
+      }
+      renderHeaderMeta();
+      renderHome();
+      renderProgress();
+      renderAccountCard();
+      setSyncLabel('Synced to cloud', false);
+      $('acc-password').value = '';
+      toast(accMode === 'register' ? 'Account created & progress saved!' : `Welcome back, ${currentUser.name}!`);
+    } catch (err) {
+      showAccMsg(err.message || 'Could not sign in.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Manual sync
+  $('btn-acc-sync')?.addEventListener('click', async () => {
+    if (!currentUser) return;
+    setSyncLabel('Syncing...', false);
+    try {
+      const session = await fetchSession();
+      if (session.progress) {
+        state = mergeProgress(state, session.progress);
+        saveProgress(state);
+      }
+      await pushCloudProgress(state);
+      renderHeaderMeta();
+      renderHome();
+      renderProgress();
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      setSyncLabel(`Synced to cloud · ${time}`, false);
+      toast('Progress synced!');
+    } catch {
+      setSyncLabel('Offline — saved locally', true);
+      toast('Offline right now — saved locally.');
+    }
+  });
+
+  // Sign out
+  $('btn-acc-logout')?.addEventListener('click', async () => {
+    try {
+      await logoutAccount();
+    } catch {
+      // ignore
+    }
+    currentUser = null;
+    clearTimeout(syncTimer);
+    renderAccountCard();
+    toast('Signed out. Local progress is still on this device.');
+  });
+
+  // Hook automatic cloud sync into localStorage writes for progress
+  const origSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function patchedSetItem(key, value) {
+    origSetItem.call(this, key, value);
+    if (key === 'speakflow_progress_v1' && currentUser) {
+      scheduleCloudSync();
+    }
+  };
+
+  // Restore session silently on load
+  fetchSession()
+    .then((data) => {
+      if (data?.user) {
+        currentUser = data.user;
+        if (data.progress) {
+          state = mergeProgress(state, data.progress);
+          origSetItem.call(localStorage, 'speakflow_progress_v1', JSON.stringify(state));
+        }
+        renderHeaderMeta();
+        renderHome();
+        if (currentView === 'progress') renderProgress();
+        renderAccountCard();
+        setSyncLabel('Synced to cloud', false);
+      }
+    })
+    .catch(() => {
+      // Offline on load — stay on local progress silently
+    });
+})();
