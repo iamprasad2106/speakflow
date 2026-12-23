@@ -92,8 +92,32 @@ const COMMON_FIXES = [
   },
 ];
 
+const HINGLISH_PHRASES = [
+  { match: /samajh nahi aaya|samajh ni aaya/i, en: "I didn't quite catch that. Could you explain it once more?", hi: '"I didn\'t catch that" ज़्यादा नेचुरल और विनम्र है।' },
+  { match: /thoda dheere bolo|dheere boliye/i, en: 'Could you please speak a little more slowly?', hi: 'किसी को धीरे बोलने के लिए "Could you please speak more slowly?" बोलें।' },
+  { match: /main office se nikal raha|office se nikal/i, en: "I'm leaving the office now.", hi: 'अभी होने वाले काम के लिए "I\'m leaving..." (am + -ing) बोलें।' },
+  { match: /kal milte hain|kal baat karte/i, en: 'Let\'s catch up tomorrow!', hi: 'दोस्त या कलीग से "Let\'s catch up tomorrow" कहना बहुत फ्रेंडली लगता है।' },
+  { match: /mujhe madad chahiye|help chahiye/i, en: 'Could you give me a quick hand with this?', hi: 'काम पर मदद मांगने का नेचुरल तरीका: "Could you give me a quick hand?"' },
+  { match: /main busy hu|main vyast/i, en: "I'm tied up right now — can I call you back in 15 minutes?", hi: '"I\'m busy" से ज़्यादा पोलाइट है "I\'m tied up right now".' },
+  { match: /time kya hua|kitne baje/i, en: 'Do you happen to know what time it is?', hi: 'टाइम पूछने का पोलाइट तरीका।' },
+  { match: /aapka kya plan|kya plan hai/i, en: 'What are your plans for today?', hi: 'किसी से प्लान पूछने के लिए सीधा "What are your plans...?" बोलें।' },
+  { match: /mera kaam ho gaya|kaam complete/i, en: "I've wrapped up my work for today.", hi: '"Finished" की जगह "wrapped up" बोलने से आपकी English फ्लुएंट लगती है।' },
+  { match: /galti ho gayi|sorry late/i, en: 'Thanks for your patience — sorry for the delay!', hi: 'माफी मांगने के साथ सामने वाले के धैर्य के लिए थैंक्स भी बोलें।' },
+];
+
 function buildOfflineReply(message, nativeLang = 'hi') {
   const text = message.trim();
+  for (const hp of HINGLISH_PHRASES) {
+    if (hp.match.test(text)) {
+      return {
+        source: 'coach',
+        corrected: hp.en,
+        reply: 'Here is how a fluent English speaker would say that naturally:',
+        explanation: nativeLang === 'hi' ? hp.hi : `Natural phrasing: "${hp.en}"`,
+        tip: 'Tap Listen, then repeat the sentence aloud once!',
+      };
+    }
+  }
   const matchedFixes = [];
 
   for (const rule of COMMON_FIXES) {

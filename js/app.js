@@ -256,7 +256,7 @@ function renderPathMap() {
             </div>
           </div>
         </div>
-        <button type="button" class="btn ${isDue || !isDone ? 'btn-yellow' : 'btn-glass'} btn-compact" data-start-lesson="${lesson.id}">
+        <button type="button" class="btn ${isDue || !isDone ? 'btn-lilac' : 'btn-glass'} btn-compact" data-start-lesson="${lesson.id}">
           ${btnLabel}
         </button>
       </article>
@@ -337,7 +337,7 @@ function renderLessonStep() {
         .join('')}
       <div class="lesson-nav-row">
         <span></span>
-        <button type="button" class="btn btn-yellow" id="btn-step-next">Practice Word Jumble →</button>
+        <button type="button" class="btn btn-lilac" id="btn-step-next">Practice Word Jumble →</button>
       </div>
     `;
     body.querySelectorAll('[data-play-ex]').forEach((b) => {
@@ -385,7 +385,7 @@ function renderLessonStep() {
       <div class="lesson-nav-row">
         <button type="button" class="btn btn-glass" id="btn-jumble-clear">Clear</button>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-yellow" id="btn-jumble-check">Check sentence</button>
+          <button type="button" class="btn btn-lilac" id="btn-jumble-check">Check sentence</button>
           <button type="button" class="btn btn-glass" id="btn-jumble-next" hidden>Next →</button>
         </div>
       </div>
@@ -457,7 +457,7 @@ function renderLessonStep() {
       <div id="sp-fb"></div>
       <div class="lesson-nav-row">
         <button type="button" class="btn btn-glass" id="btn-sp-check">Check answer</button>
-        <button type="button" class="btn btn-yellow" id="btn-sp-next">
+        <button type="button" class="btn btn-lilac" id="btn-sp-next">
           ${speakIndex < activeLesson.speakPrompts.length - 1 ? 'Next sentence →' : 'Free Speaking →'}
         </button>
       </div>
@@ -546,7 +546,7 @@ function renderLessonStep() {
       <div id="fs-fb"></div>
       <div class="lesson-nav-row">
         <button type="button" class="btn btn-glass" id="btn-fs-check">Get Nova Feedback</button>
-        <button type="button" class="btn btn-yellow" id="btn-fs-finish">Complete Lesson (+${activeLesson.xp} XP)</button>
+        <button type="button" class="btn btn-lilac" id="btn-fs-finish">Complete Lesson (+${activeLesson.xp} XP)</button>
       </div>
     `;
 
@@ -615,7 +615,7 @@ function renderLessonStep() {
           <h3>Lesson Complete!</h3>
           <p class="muted">Average score: <strong>${avg}%</strong> · Spaced review scheduled in <strong>${daysUntilReview} day${daysUntilReview > 1 ? 's' : ''}</strong> (Stage ${nextStage + 1}/${SR_INTERVALS_DAYS.length}).</p>
           <div class="rp-complete-actions">
-            <button type="button" class="btn btn-yellow" id="btn-lesson-back">Back to Fluency Path</button>
+            <button type="button" class="btn btn-lilac" id="btn-lesson-back">Back to Fluency Path</button>
           </div>
         </div>
       `;
@@ -946,12 +946,21 @@ function renderProgress() {
     const prog = state.lessonProgress?.[l.id];
     const isDue = due.some((d) => d.id === l.id);
     const label = !prog
-      ? 'Not started'
+      ? 'Start'
       : isDue
         ? 'Due today'
         : `Next: ${prog.nextReviewDate}`;
-    return `<div class="sr-row"><span>${escapeHtml(l.title)}</span><strong class="${isDue ? 'accent-yellow' : 'muted'}">${escapeHtml(label)}</strong></div>`;
+    return `<div class="sr-row">
+      <span>${escapeHtml(l.title)}</span>
+      <button type="button" class="text-link-btn" data-review-lesson="${l.id}">${escapeHtml(label)} →</button>
+    </div>`;
   }).join('');
+  srEl.querySelectorAll('[data-review-lesson]').forEach((b) => {
+    b.addEventListener('click', () => {
+      setView('path');
+      startLesson(b.dataset.reviewLesson, 0);
+    });
+  });
 
   // Mastery by category
   const catStats = SCENARIO_CATEGORIES.slice(1).map((c) => {
@@ -993,6 +1002,22 @@ function bindEvents() {
   });
   document.querySelectorAll('[data-jump]').forEach((btn) => {
     btn.addEventListener('click', () => setView(btn.dataset.jump));
+  });
+  document.querySelectorAll('[data-open-step]').forEach((el) => {
+    const handler = () => {
+      const stepNum = Number(el.dataset.openStep || 0);
+      const due = getDueLessons(state, LESSONS);
+      const next = due[0] || LESSONS.find((l) => !(state.lessonProgress?.[l.id]?.completed > 0)) || LESSONS[0];
+      setView('path');
+      startLesson(next.id, stepNum);
+    };
+    el.addEventListener('click', handler);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handler();
+      }
+    });
   });
   $('brand-home').addEventListener('click', (e) => {
     e.preventDefault();
