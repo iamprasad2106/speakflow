@@ -839,3 +839,146 @@ kbd { font-family: var(--font-mono); font-size: 0.7rem; background: var(--ground
   .step-body h3 { font-size: 1.85rem; }
   .step-art { display: flex; width: 180px; height: 150px; border-radius: 4px; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 14px; }
 }
+
+/* ==================== MOBILE-FIRST FIX LAYER (audited at 390x844) ==================== */
+
+/* Higher-contrast muted text & plum chip */
+:root {
+  --slate: #a8b1cc;
+  --plum: #2c0b4b;
+}
+
+/* Flush mobile header (no peeking 10px strip or clipped progress bar) */
+@media (max-width: 809px) {
+  .site-header {
+    top: 0;
+    padding: 0;
+  }
+  .header-pill {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    height: calc(var(--header-h) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 12px 0 16px;
+    background: rgba(18, 21, 30, 0.96);
+  }
+  .brand {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .lang-pill {
+    min-height: 44px;
+  }
+
+  /* Flush mobile bottom nav (no peeking 12px strip underneath) */
+  .mobile-bottom-nav {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(18, 21, 30, 0.98);
+  }
+
+  /* Keep hero stats cleanly aligned on 3 columns */
+  .sn-stat strong {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Prevent sage wave SVG from cutting across feature buttons or leaving a 4px gap */
+  .sn-sage-band {
+    padding-bottom: 112px;
+  }
+  .sn-sage-wave {
+    bottom: -2px;
+    height: 92px;
+  }
+  .sage-bar {
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--dark-ink);
+    box-shadow: 0 4px 14px rgba(18, 21, 30, 0.08);
+  }
+
+  /* Full-width readable 5-step cards on phone */
+  .sn-step-card {
+    grid-template-columns: 38px 1fr;
+    padding: 18px 16px;
+    gap: 10px 12px;
+  }
+  .sn-step-card .step-body {
+    display: contents;
+  }
+  .sn-step-card .step-body h3 {
+    align-self: center;
+    margin: 0;
+    font-size: 1.5rem;
+  }
+  .sn-step-card .step-body p,
+  .sn-step-card .step-research {
+    grid-column: 1 / -1;
+  }
+  .sn-step-card .step-body p {
+    margin: 4px 0 8px;
+  }
+
+  /* Fit Ask Nova chat + composer cleanly above bottom nav without clipping */
+  .app-shell {
+    padding: 76px 14px calc(var(--bottom-nav-h) + 40px + env(safe-area-inset-bottom));
+  }
+  .tutor-card {
+    padding: 14px;
+  }
+  .chat-feed.tutor-feed {
+    min-height: 150px;
+    max-height: 36vh;
+  }
+}
+
+/* Global >=44px touch target & contrast improvements */
+.sn-plum-chip {
+  color: #2c0b4b;
+  font-weight: 800;
+}
+.phone-metric strong {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.btn-compact,
+.icon-chip-btn,
+.quick-chip,
+.filter-chip,
+.word-tile {
+  min-height: 44px;
+}
+.word-tile {
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.text-link-btn {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 4px;
+}
+.rule-native-box .muted {
+  color: #d6dcf0;
+}
+.formula-row {
+  gap: 8px;
+}
+.lesson-meta-row {
+  gap: 6px 10px;
+}
+textarea::placeholder,
+.search-input::placeholder {
+  color: #9ba5c4;
+}

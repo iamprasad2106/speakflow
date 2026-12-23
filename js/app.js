@@ -249,9 +249,9 @@ function renderPathMap() {
             <div class="lesson-meta-row">
               <span class="pattern-chip">${escapeHtml(lesson.patternTag)}</span>
               <span>${escapeHtml(lesson.level)}</span>
-              <span>· ${escapeHtml(lesson.duration)}</span>
-              <span>· +${lesson.xp} XP</span>
-              ${isDone ? `<span>· Best ${prog.bestScore}%</span>` : ''}
+              <span>${escapeHtml(lesson.duration)}</span>
+              <span>+${lesson.xp} XP</span>
+              ${isDone ? `<span>Best ${prog.bestScore}%</span>` : ''}
               ${isDue ? `<span class="due-tag">Due review</span>` : ''}
             </div>
           </div>
