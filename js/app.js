@@ -96,8 +96,10 @@ function speak(text, opts = {}) {
 
 /* ==================== HEADER & NAVIGATION ==================== */
 function renderHeaderMeta() {
-  $('streak-count').textContent = state.streak || 0;
-  $('xp-count').textContent = state.xp || 0;
+  if ($('streak-count')) $('streak-count').textContent = state.streak || 0;
+  if ($('xp-count')) $('xp-count').textContent = state.xp || 0;
+  if ($('hero-streak-stat')) $('hero-streak-stat').textContent = `${state.streak || 0}d`;
+  if ($('hero-xp-stat')) $('hero-xp-stat').textContent = state.xp || 0;
 
   const sel = $('native-lang-select');
   if (!sel.options.length) {
@@ -1221,6 +1223,21 @@ function bindEvents() {
       $('btn-next').click();
     }
   });
+
+  // Floating pill header scroll-progress bar
+  const scrollBar = $('header-scroll-bar');
+  if (scrollBar) {
+    window.addEventListener(
+      'scroll',
+      () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+        scrollBar.style.width = `${pct}%`;
+      },
+      { passive: true }
+    );
+  }
 }
 
 function init() {
