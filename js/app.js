@@ -1,20 +1,20 @@
-import { SCENARIO_CATEGORIES, PHRASES, ROLEPLAYS, PHRASEBOOK } from './data.js?v=20261223k';
+import { SCENARIO_CATEGORIES, PHRASES, ROLEPLAYS, PHRASEBOOK } from './data.js?v=20261223m';
 import {
   NATIVE_LANGUAGES,
   LESSONS,
   SR_INTERVALS_DAYS,
   getNativeLangMeta,
   getWordOfTheDay,
-} from './curriculum.js?v=20261223k';
-import { evaluateAttempt, evaluateRoleplayTurn } from './scoring.js?v=20261223k';
+} from './curriculum.js?v=20261223m';
+import { evaluateAttempt, evaluateRoleplayTurn } from './scoring.js?v=20261223m';
 import {
+  EDGE_VOICES,
   isRecognitionSupported,
-  isSynthesisSupported,
-  getEnglishVoices,
+  getEdgeVoiceId,
   speakText,
   stopSpeaking,
   createRecognizer,
-} from './speech.js?v=20261223k';
+} from './speech.js?v=20261223m';
 import {
   loadProgress,
   saveProgress,
@@ -30,9 +30,9 @@ import {
   startOrResumeLesson,
   saveLessonCheckpoint,
   markLessonStepDone,
-} from './storage.js?v=20261223k';
-import { askNovaTutor } from './tutor.js?v=20261223k';
-import { initAvatarFeature } from './avatar-convo.js?v=20261223k';
+} from './storage.js?v=20261223m';
+import { askNovaTutor } from './tutor.js?v=20261223m';
+import { initAvatarFeature } from './avatar-convo.js?v=20261223m';
 
 const $ = (id) => document.getElementById(id);
 
@@ -127,6 +127,7 @@ function setView(viewName) {
     avatarFeature?.onHide?.();
   }
   currentView = viewName;
+  document.body.classList.toggle('view-roleplay-active', viewName === 'roleplay');
   stopSpeaking();
   stopAllRecognizers();
 
@@ -853,6 +854,7 @@ function startRoleplay() {
   rpTurnIndex = 0;
   rpTurnScores = [];
   rpHistory = [];
+  $('roleplay-stage')?.classList.remove('is-complete');
   $('rp-category').textContent = rp.category;
   $('rp-title').textContent = rp.title;
   $('rp-partner').textContent = `With ${rp.partnerName} · ${rp.partnerRole}`;
@@ -917,6 +919,7 @@ function sendRoleplayReply() {
     renderHeaderMeta();
     $('rp-composer').hidden = true;
     $('rp-complete').hidden = false;
+    $('roleplay-stage')?.classList.add('is-complete');
     $('rp-final-score').textContent = `${finalScore}%`;
     $('rp-final-copy').textContent = `You finished "${rp.title}" and earned +40 XP.`;
   }
@@ -1096,12 +1099,16 @@ function renderProgress() {
 /* ==================== VOICE LIST ==================== */
 function populateVoices() {
   const sel = $('voice-select');
-  const voices = getEnglishVoices();
-  if (!voices.length) return;
-  const current = state.prefs.voiceName;
-  sel.innerHTML = '<option value="">Default English voice</option>' +
-    voices.map((v) => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('');
-  if (current) sel.value = current;
+  if (!sel) return;
+  const current = getEdgeVoiceId(state.prefs.voiceName);
+  sel.innerHTML = EDGE_VOICES.map(
+    (voice) => `<option value="${escapeHtml(voice.id)}">${escapeHtml(voice.label)}</option>`
+  ).join('');
+  sel.value = current;
+  if (state.prefs.voiceName !== current) {
+    state.prefs.voiceName = current;
+    saveProgress(state);
+  }
 }
 
 /* ==================== BOOTSTRAP ==================== */
@@ -1405,14 +1412,10 @@ function init() {
   initTutorWelcome();
   renderAiModeBadge();
   bindEvents();
-
-  if (isSynthesisSupported()) {
-    populateVoices();
-    window.speechSynthesis.onvoiceschanged = populateVoices;
-  }
+  populateVoices();
 
   $('support-indicator').textContent = isRecognitionSupported()
-    ? 'Voice mic ready · Audio playback ready'
+    ? 'Voice mic ready · Microsoft Edge neural audio ready'
     : 'Typed practice mode (mic unavailable in this browser)';
 }
 
@@ -1423,7 +1426,7 @@ init();
   // Handle manifest shortcut query param (?view=path | tutor | roleplay | studio | progress)
   const params = new URLSearchParams(window.location.search);
   const startView = params.get('view');
-  if (startView && ['home', 'path', 'tutor', 'roleplay', 'studio', 'progress'].includes(startView)) {
+  if (startView && ['home', 'path', 'avatar', 'tutor', 'roleplay', 'studio', 'progress'].includes(startView)) {
     setView(startView);
   }
 
@@ -1497,7 +1500,7 @@ import {
   logoutAccount,
   pushCloudProgress,
   mergeProgress,
-} from './account.js?v=20261223j';
+} from './account.js?v=20261223m';
 
 let currentUser = null;
 let accMode = 'login';

@@ -2077,3 +2077,328 @@ textarea,
   flex-wrap: wrap;
   gap: 10px;
 }
+/* ==================== MOBILE ROLEPLAY (MAYA) — MINIMAL, VIEWPORT-FIT UI ==================== */
+@media (max-width: 809px), (min-width: 810px) and (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+  body.view-roleplay-active {
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body.view-roleplay-active .site-footer,
+  body.view-roleplay-active .install-banner {
+    display: none;
+  }
+
+  #view-roleplay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    padding: calc(var(--header-h) + env(safe-area-inset-top) + 8px) 10px
+      calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 8px);
+    overflow: hidden;
+  }
+  #view-roleplay .app-container {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 540px;
+    min-height: 0;
+    margin: 0 auto;
+  }
+  #view-roleplay .view-intro {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Compact scenario pills instead of stacked cards */
+  #view-roleplay .roleplay-picker {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 0 0 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  #view-roleplay .roleplay-picker::-webkit-scrollbar {
+    display: none;
+  }
+  #view-roleplay .rp-card {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    scroll-snap-align: start;
+  }
+  #view-roleplay .rp-card strong {
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  #view-roleplay .rp-card span {
+    display: none;
+  }
+  #view-roleplay .rp-card.is-active {
+    background: var(--lilac);
+    border-color: var(--lilac);
+    color: var(--dark-ink);
+  }
+
+  #view-roleplay .roleplay-stage {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 10px 11px 11px;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+  #view-roleplay .stage-header {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 6px;
+    padding-bottom: 7px;
+    margin-bottom: 7px;
+  }
+  #view-roleplay .stage-header > div:first-child {
+    min-width: 0;
+  }
+  #view-roleplay .stage-header .meta-category {
+    font-size: 0.66rem;
+  }
+  #view-roleplay .stage-header h2 {
+    margin: 1px 0;
+    font-size: 1.22rem;
+    line-height: 1.06;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #view-roleplay .stage-sub {
+    font-size: 0.72rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #view-roleplay .stage-controls {
+    flex: 0 0 auto;
+    gap: 5px;
+  }
+  #view-roleplay .turn-badge {
+    padding: 4px 7px;
+    border-radius: 999px;
+    font-size: 0.63rem;
+    white-space: nowrap;
+  }
+  #view-roleplay .stage-controls .icon-btn {
+    min-height: 32px;
+    padding: 4px 9px;
+    font-size: 0.7rem;
+  }
+
+  /* Only the conversation feed scrolls — never the page */
+  #view-roleplay .chat-feed {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    gap: 8px;
+    padding: 2px 2px 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  #view-roleplay .chat-feed::-webkit-scrollbar {
+    display: none;
+  }
+  #view-roleplay .bubble-row {
+    gap: 2px;
+  }
+  #view-roleplay .bubble {
+    max-width: 92%;
+    padding: 8px 11px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    line-height: 1.38;
+  }
+  #view-roleplay .bubble-meta {
+    font-size: 0.68rem;
+  }
+  #view-roleplay .bubble-meta .text-link-btn {
+    padding: 3px 2px;
+    font-size: 0.7rem;
+  }
+  #view-roleplay .bubble-feedback {
+    font-size: 0.7rem;
+  }
+
+  #view-roleplay .rp-composer {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 8px;
+  }
+  #view-roleplay .rp-hint-row {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin-bottom: 0;
+  }
+  #view-roleplay .rp-hint-row .text-link-btn {
+    min-height: 28px;
+    padding: 2px;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+  #view-roleplay .rp-hint-text,
+  #view-roleplay .rp-sample-text {
+    max-height: 62px;
+    margin: 0;
+    padding: 6px 9px;
+    overflow-y: auto;
+    font-size: 0.76rem;
+    line-height: 1.32;
+  }
+  #view-roleplay .rp-input-wrap {
+    gap: 6px;
+  }
+  #view-roleplay #rp-input {
+    height: 46px;
+    min-height: 46px;
+    resize: none;
+    padding: 8px 10px;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  #view-roleplay .rp-input-actions {
+    gap: 6px;
+  }
+  #view-roleplay .rp-input-actions .btn {
+    min-height: 40px;
+    padding: 7px 12px;
+    font-size: 0.92rem;
+  }
+  #view-roleplay #rp-status {
+    display: none;
+  }
+
+  #view-roleplay .rp-complete {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 8px;
+    overflow-y: auto;
+  }
+  #view-roleplay .rp-complete-score {
+    font-size: 2.7rem;
+    line-height: 1;
+  }
+  #view-roleplay .rp-complete h3 {
+    margin: 6px 0 4px;
+    font-family: var(--font-barlow);
+    font-size: 1.6rem;
+  }
+  #view-roleplay .rp-complete p {
+    margin: 0 0 10px;
+    font-size: 0.84rem;
+  }
+  #view-roleplay .rp-complete-actions {
+    gap: 7px;
+    margin-top: 8px;
+  }
+  #view-roleplay .roleplay-stage.is-complete .chat-feed {
+    display: none;
+  }
+}
+
+/* Short landscape phones: keep the same viewport-fit roleplay under the desktop-width header */
+@media (min-width: 810px) and (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+  #view-roleplay {
+    padding: calc(var(--header-h) + 18px) 14px calc(env(safe-area-inset-bottom) + 8px);
+  }
+  #view-roleplay .app-container {
+    max-width: 760px;
+  }
+  #view-roleplay .roleplay-picker {
+    margin-bottom: 6px;
+  }
+  #view-roleplay .rp-card {
+    min-height: 32px;
+    padding: 4px 11px;
+  }
+  #view-roleplay .roleplay-stage {
+    padding: 8px 11px;
+  }
+  #view-roleplay .stage-header {
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+  }
+  #view-roleplay .stage-header .meta-category,
+  #view-roleplay .stage-sub {
+    display: none;
+  }
+  #view-roleplay .stage-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  #view-roleplay .bubble {
+    padding: 6px 10px;
+    font-size: 0.84rem;
+  }
+  #view-roleplay .rp-composer {
+    gap: 4px;
+    margin-top: 4px;
+    padding-top: 6px;
+  }
+  #view-roleplay .rp-hint-text,
+  #view-roleplay .rp-sample-text {
+    max-height: 42px;
+    padding: 4px 8px;
+  }
+  #view-roleplay .rp-input-wrap {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+  #view-roleplay #rp-input {
+    flex: 1 1 auto;
+    height: 44px;
+    min-height: 44px;
+    padding: 7px 10px;
+  }
+  #view-roleplay .rp-input-actions {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  #view-roleplay .rp-input-actions .btn {
+    min-height: 44px;
+    padding: 6px 11px;
+    white-space: nowrap;
+  }
+}

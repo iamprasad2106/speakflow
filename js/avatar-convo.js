@@ -1,12 +1,11 @@
-import { normalizeWord, tokenizeDisplay } from './scoring.js?v=20261223k';
+import { normalizeWord, tokenizeDisplay } from './scoring.js?v=20261223m';
 import {
   isRecognitionSupported,
-  isSynthesisSupported,
-  getEnglishVoices,
+  speakText,
   stopSpeaking,
   createRecognizer,
-} from './speech.js?v=20261223k';
-import { recordPractice } from './storage.js?v=20261223k';
+} from './speech.js?v=20261223m';
+import { recordPractice } from './storage.js?v=20261223m';
 
 const AVATAR_FRAMES = {
   rest: './assets/maya/rest.jpg',
@@ -783,7 +782,10 @@ class AvatarRig {
     this.isSpeaking = true;
     onStateChange?.('speaking');
 
+    let finished = false;
     const finish = () => {
+      if (finished) return;
+      finished = true;
       this.clearLipSync();
       this.isSpeaking = false;
       this.setMode('idle');
@@ -794,49 +796,25 @@ class AvatarRig {
     // Start baseline lip-sync immediately so movement feels instantaneous
     this.playVisemeTimeline(events, 0);
 
-    if (muted || !isSynthesisSupported()) {
+    if (muted) {
       this.safetyTimer = setTimeout(finish, Math.max(1200, totalMs + 150));
       return;
     }
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = rate;
-    utterance.pitch = 1.04;
+    // Safety fallback in case audio callbacks never fire
+    this.safetyTimer = setTimeout(finish, Math.max(5000, totalMs * 2.2 + 5000));
 
-    const voices = getEnglishVoices();
-    const preferredFemale = voices.find((v) =>
-      /samantha|serena|victoria|karen|zira|ava|allison|google us english|natural/i.test(v.name)
-    );
-    const chosen =
-      voices.find((v) => v.name === voiceName) ||
-      preferredFemale ||
-      voices.find((v) => v.lang === 'en-US') ||
-      voices[0];
-
-    if (chosen) {
-      utterance.voice = chosen;
-      utterance.lang = chosen.lang;
-    } else {
-      utterance.lang = 'en-US';
-    }
-
-    utterance.onboundary = (event) => {
-      if (event.name === 'word') {
-        const rest = text.slice(event.charIndex);
-        const match = rest.match(/^\S+/);
-        if (match) {
-          this.syncToWord(match[0], rate);
-        }
-      }
-    };
-
-    utterance.onend = finish;
-    utterance.onerror = () => finish();
-
-    // Safety fallback in case a browser forgets to fire onend
-    this.safetyTimer = setTimeout(finish, Math.max(3000, totalMs * 1.9 + 1800));
-
-    window.speechSynthesis.speak(utterance);
+    // Speak with Microsoft Edge neural TTS first; speech.js falls back to the
+    // browser's built-in voice when /api/tts is unreachable.
+    const started = speakText(text, {
+      rate,
+      voiceName,
+      onStart: () => {
+        if (this.isSpeaking) this.playVisemeTimeline(events, 0);
+      },
+      onEnd: finish,
+    });
+    if (!started) finish();
   }
 
   stop() {
